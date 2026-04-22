@@ -7,32 +7,28 @@ set -e
 FLUTTER_VERSION="3.19.0"
 FLUTTER_SDK_URL="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
 
-# Create a directory for Flutter
-mkdir -p $HOME/development
-cd $HOME/development
+# Use a local directory in the workspace for Flutter SDK
+INSTALL_DIR="$PWD/.flutter_sdk"
+mkdir -p "$INSTALL_DIR"
 
-# Download and extract Flutter
-if [ ! -d "flutter" ]; then
+# Download and extract Flutter if not already present
+if [ ! -d "$INSTALL_DIR/flutter" ]; then
   echo "Downloading Flutter ${FLUTTER_VERSION}..."
-  curl -O $FLUTTER_SDK_URL
-  tar xf flutter_linux_${FLUTTER_VERSION}-stable.tar.xz
-  rm flutter_linux_${FLUTTER_VERSION}-stable.tar.xz
+  curl -L "$FLUTTER_SDK_URL" -o flutter.tar.xz
+  tar xf flutter.tar.xz -C "$INSTALL_DIR"
+  rm flutter.tar.xz
 fi
 
 # Add Flutter to PATH
-export PATH="$PATH:$HOME/development/flutter/bin"
+export PATH="$PATH:$INSTALL_DIR/flutter/bin"
 
-# Pre-download artifacts
+# Disable analytics for faster build
 flutter config --no-analytics
-flutter doctor
-
-# Navigate to project root
-cd $GITHUB_WORKSPACE/farmer_management
 
 # Build for web
 echo "Building Flutter Web..."
-flutter build web --release
+# We assume we are already in the project root
+flutter build web --release --base-href /
 
-# Move build to public for Vercel (optional, can just set output folder in Vercel)
-# mkdir -p $GITHUB_WORKSPACE/public
-# cp -r build/web/* $GITHUB_WORKSPACE/public/
+echo "Build complete. Output is in build/web"
+
