@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../widgets/custom_widgets.dart';
+import '../theme/app_colors.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -9,54 +11,56 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  
   bool _isLoading = false;
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   final _authService = AuthService();
 
   Future<void> _handleSignup() async {
-    final name = _nameController.text.trim();
-    final emailOrMobile = _emailController.text.trim();
+    if (!_formKey.currentState!.validate()) return;
+
+    final fullName = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final mobile = _mobileController.text.trim();
     final password = _passwordController.text.trim();
 
-    if (name.isEmpty || emailOrMobile.isEmpty || password.isEmpty) {
-      _showMessage('Please fill in all fields', isError: true);
-      return;
-    }
+    // Simple name splitting logic
+    final nameParts = fullName.split(' ');
+    final firstName = nameParts.first;
+    final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : 'Farmer';
 
     setState(() => _isLoading = true);
-    final response = await _authService.signup(name, emailOrMobile, password);
+    final response = await _authService.signup(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      mobile: mobile,
+      password: password,
+    );
     setState(() => _isLoading = false);
 
     if (response['success']) {
-      _showMessage(response['message']);
+      _showMessage(response['message'] ?? 'Signup successful');
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/login');
       }
     } else {
-      _showMessage(response['message'], isError: true);
+      _showMessage(response['message'] ?? 'Signup failed', isError: true);
     }
   }
 
   void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
-          children: [
-            Icon(
-              isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(message)),
-          ],
-        ),
-        backgroundColor: isError ? Colors.red.shade800 : const Color(0xFF1565C0), // Premium Blue for success
-        margin: const EdgeInsets.all(20),
-        behavior: SnackBarBehavior.floating,
-        elevation: 6,
+        content: Text(message),
+        backgroundColor: isError ? AppColors.error : AppColors.secondary,
       ),
     );
   }
@@ -65,39 +69,49 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isDesktop = size.width >= 1024;
-    final isTablet = size.width >= 600 && size.width < 1024;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Row(
         children: [
           if (isDesktop)
             Expanded(
               flex: 1,
               child: Container(
-                color: const Color(0xFF1B5E20),
+                decoration: const BoxDecoration(
+                  gradient: AppColors.greenGradient,
+                ),
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.person_add_rounded,
-                        size: 150,
-                        color: Colors.white,
+                      Container(
+                        padding: const EdgeInsets.all(32),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person_add_rounded,
+                          size: 150,
+                          color: Colors.white,
+                        ),
                       ),
-                      const SizedBox(height: 24),
-                      Text(
+                      const SizedBox(height: 32),
+                      const Text(
                         'Join the Community',
-                        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Empowering Farmers Worldwide',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 18,
+                          color: Colors.white,
+                          fontSize: 40,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Start your journey to smarter farming.',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 20,
                         ),
                       ),
                     ],
@@ -108,112 +122,122 @@ class _SignupScreenState extends State<SignupScreen> {
           Expanded(
             flex: 1,
             child: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 64 : (isTablet ? 48 : 24),
-                    vertical: 24,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 450),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!isDesktop) ...[
-                          const Icon(
-                            Icons.agriculture_rounded,
-                            size: 80,
-                            color: Color(0xFF2E7D32),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                        Text(
-                          'Create Account',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Start your journey towards better farm management',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 16,
-                          ),
-                          textAlign: isDesktop ? TextAlign.left : TextAlign.center,
-                        ),
-                        const SizedBox(height: 40),
-                        TextField(
-                          controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Full Name',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        TextField(
-                          controller: _emailController,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        const SizedBox(height: 20),
-                        TextField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        FilledButton(
-                          onPressed: _isLoading ? null : _handleSignup,
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 24,
-                                  width: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text('Sign Up'),
-                        ),
-                        const SizedBox(height: 32),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ResponsiveWrapper(
+                  maxWidth: 500,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              "Already have an account?",
-                              style: TextStyle(color: Colors.grey.shade600),
+                            if (!isDesktop) ...[
+                              const Icon(
+                                Icons.agriculture_rounded,
+                                size: 64,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+                            const Text(
+                              'Create Account',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryDark,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            TextButton(
-                              onPressed: () => Navigator.pushNamed(
-                                context,
-                                '/login',
+                            const SizedBox(height: 40),
+                            FarmerTextField(
+                              controller: _nameController,
+                              label: 'Full Name',
+                              prefixIcon: Icons.person_outline,
+                              validator: (v) => v!.isEmpty ? 'Enter your name' : null,
+                            ),
+                            const SizedBox(height: 20),
+                            FarmerTextField(
+                              controller: _emailController,
+                              label: 'Email Address',
+                              prefixIcon: Icons.email_outlined,
+                              keyboardType: TextInputType.emailAddress,
+                              validator: (v) => !v!.contains('@') ? 'Enter a valid email' : null,
+                            ),
+                            const SizedBox(height: 20),
+                            FarmerTextField(
+                              controller: _mobileController,
+                              label: 'Mobile Number',
+                              prefixIcon: Icons.phone_android_outlined,
+                              keyboardType: TextInputType.phone,
+                              validator: (v) => v!.length < 10 ? 'Enter valid mobile' : null,
+                            ),
+                            const SizedBox(height: 20),
+                            FarmerTextField(
+                              controller: _passwordController,
+                              label: 'Password',
+                              prefixIcon: Icons.lock_outline,
+                              obscureText: _obscurePassword,
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                               ),
-                              child: const Text(
-                                'Login Here',
-                                style: TextStyle(fontWeight: FontWeight.bold),
+                              validator: (v) => v!.length < 6 ? 'Password too short' : null,
+                            ),
+                            const SizedBox(height: 20),
+                            FarmerTextField(
+                              controller: _confirmPasswordController,
+                              label: 'Confirm Password',
+                              prefixIcon: Icons.lock_reset_outlined,
+                              obscureText: _obscureConfirmPassword,
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscureConfirmPassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                                ),
                               ),
+                              validator: (v) => v != _passwordController.text ? 'Passwords match fail' : null,
+                            ),
+                            const SizedBox(height: 32),
+                            FarmerButton(
+                              text: 'Sign Up',
+                              onPressed: _handleSignup,
+                              isLoading: _isLoading,
+                            ),
+                            const SizedBox(height: 24),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  "Already have an account? ",
+                                  style: TextStyle(color: Colors.grey.shade600),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pushNamed(context, '/login'),
+                                  child: const Text(
+                                    'Login Here',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

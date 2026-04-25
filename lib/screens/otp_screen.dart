@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/custom_widgets.dart';
+import '../theme/app_colors.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -8,100 +10,83 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-  final List<TextEditingController> _controllers = List.generate(
-    4,
-    (_) => TextEditingController(),
-  );
-  final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  final _otpController = TextEditingController();
+  bool _isLoading = false;
 
-  @override
-  void dispose() {
-    for (var controller in _controllers) {
-      controller.dispose();
-    }
-    for (var node in _focusNodes) {
-      node.dispose();
-    }
-    super.dispose();
+  void _handleVerify() {
+    if (_otpController.text.length < 4) return;
+    setState(() => _isLoading = true);
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        Navigator.pushReplacementNamed(context, '/login');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password reset successful!')),
+        );
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-      body: Center(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 450),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(
-                  Icons.mark_email_unread_rounded,
-                  size: 120,
-                  color: Color(0xFF2E7D32),
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  'Verify OTP',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Enter the 4-digit code sent to your device',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
-                ),
-                const SizedBox(height: 48),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(
-                    4,
-                    (index) => SizedBox(
-                      width: 65,
-                      child: TextField(
-                        controller: _controllers[index],
-                        focusNode: _focusNodes[index],
-                        textAlign: TextAlign.center,
-                        keyboardType: TextInputType.number,
-                        maxLength: 1,
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        decoration: InputDecoration(
-                          counterText: "",
-                          contentPadding: const EdgeInsets.symmetric(vertical: 20),
-                          fillColor: Colors.grey.shade100,
-                        ),
-                        onChanged: (value) {
-                          if (value.isNotEmpty && index < 3) {
-                            _focusNodes[index + 1].requestFocus();
-                          } else if (value.isEmpty && index > 0) {
-                            _focusNodes[index - 1].requestFocus();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 48),
-                FilledButton(
-                  onPressed: () => Navigator.pushReplacementNamed(context, '/dashboard'),
-                  child: const Text('Verify & Proceed'),
-                ),
-                const SizedBox(height: 32),
-                Wrap(
-                  alignment: WrapAlignment.center,
+          padding: const EdgeInsets.all(24),
+          child: ResponsiveWrapper(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text("Didn't receive code?", style: TextStyle(color: Colors.grey.shade600)),
+                    const Icon(
+                      Icons.mark_email_read_outlined,
+                      size: 80,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Verify OTP',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryDark,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Please enter the verification code sent to your device.',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 40),
+                    FarmerTextField(
+                      controller: _otpController,
+                      label: 'Enter 4-digit OTP',
+                      prefixIcon: Icons.security_outlined,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 32),
+                    FarmerButton(
+                      text: 'Verify & Reset',
+                      onPressed: _handleVerify,
+                      isLoading: _isLoading,
+                    ),
+                    const SizedBox(height: 24),
                     TextButton(
                       onPressed: () {},
-                      child: const Text('Resend Code', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text('Resend Code'),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

@@ -1,171 +1,92 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+import '../widgets/custom_widgets.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
-
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My Profile'),
-        backgroundColor: const Color(0xFF1B5E20),
-        foregroundColor: Colors.white,
+        title: const Text('My Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.transparent,
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              height: 180,
-              decoration: const BoxDecoration(
-                color: Color(0xFF1B5E20),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(40),
-                  bottomRight: Radius.circular(40),
-                ),
-              ),
-              child: Center(
-                child: Column(
+        padding: const EdgeInsets.all(24),
+        child: ResponsiveWrapper(
+          maxWidth: 600,
+          child: Column(
+            children: [
+              const Center(
+                child: Stack(
                   children: [
-                    Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 55,
-                          backgroundColor: Colors.white.withOpacity(0.2),
-                          child: const CircleAvatar(
-                            radius: 50,
-                            backgroundColor: Colors.white,
-                            child: Icon(Icons.person_rounded, size: 60, color: Color(0xFF1B5E20)),
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF2E7D32),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 20),
-                          ),
-                        ),
-                      ],
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundColor: Colors.white,
+                      child: CircleAvatar(
+                        radius: 56,
+                        backgroundImage: NetworkImage('https://i.pravatar.cc/300'),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: CircleAvatar(
+                        backgroundColor: AppColors.primary,
+                        radius: 18,
+                        child: Icon(Icons.camera_alt_rounded, color: Colors.white, size: 18),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 700),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Shubham Farmer',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'shubham@farm.com',
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
-                      const SizedBox(height: 40),
-                      _buildProfileItem(context, Icons.phone_android_rounded, 'Mobile Number', '+91 98765 43210'),
-                      _buildProfileItem(context, Icons.location_on_rounded, 'Location', 'Pune, Maharashtra, India'),
-                      _buildProfileItem(context, Icons.agriculture_rounded, 'Farming Sector', 'Organic Vegetables'),
-                      _buildProfileItem(context, Icons.calendar_today_rounded, 'Member Since', 'March 2024'),
-                      const SizedBox(height: 40),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {},
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 18),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                              child: const Text('Edit Profile'),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: () {},
-                              child: const Text('Save Changes'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 40),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 24),
+              const Text(
+                'Shubham Farmer',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
-            ),
-          ],
+              const Text(
+                'Member since April 2024',
+                style: TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 40),
+              _buildProfileItem(Icons.person_outline, 'Full Name', 'Shubham Kumar'),
+              _buildProfileItem(Icons.email_outlined, 'Email', 'shubham@farmer.com'),
+              _buildProfileItem(Icons.phone_outlined, 'Mobile', '+91 9876543210'),
+              _buildProfileItem(Icons.location_on_outlined, 'Location', 'Pune, Maharashtra, India'),
+              const SizedBox(height: 40),
+              FarmerButton(text: 'Edit Profile', onPressed: () {}),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildProfileItem(BuildContext context, IconData icon, String label, String value) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
+  Widget _buildProfileItem(IconData icon, String label, String value) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade100),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        side: BorderSide(color: Colors.grey.shade100),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F5E9),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: const Color(0xFF2E7D32), size: 24),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey.shade300),
-        ],
+          child: Icon(icon, color: AppColors.primary),
+        ),
+        title: Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        subtitle: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey),
       ),
     );
   }

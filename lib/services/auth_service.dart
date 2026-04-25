@@ -7,12 +7,12 @@ class AuthService {
   final ApiService _apiService = ApiService();
 
   // Login Method
-  Future<LoginResponse> login(String emailOrMobile, String password) async {
+  Future<LoginResponse> login(String identifier, String password) async {
     try {
       final response = await _apiService.dio.post(
         '/api/auth/login',
         data: {
-          'email': emailOrMobile, // The backend expects 'email' based on example
+          'identifier': identifier,
           'password': password,
         },
       );
@@ -34,7 +34,6 @@ class AuthService {
     } on DioException catch (e) {
       String errorMessage = 'An error occurred';
       if (e.response != null && e.response?.data != null) {
-        // Try to get message from server response
         errorMessage = e.response?.data['message'] ?? 'Login failed';
       } else {
         errorMessage = 'Network error: ${e.message}';
@@ -46,17 +45,21 @@ class AuthService {
   }
 
   // Signup Method
-  Future<Map<String, dynamic>> signup(
-    String fullName,
-    String emailOrMobile,
-    String password,
-  ) async {
+  Future<Map<String, dynamic>> signup({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String mobile,
+    required String password,
+  }) async {
     try {
       final response = await _apiService.dio.post(
         '/api/auth/signup',
         data: {
-          'fullName': fullName,
-          'email': emailOrMobile,
+          'firstName': firstName,
+          'lastName': lastName,
+          'userEmail': email,
+          'mobileNo': mobile,
           'password': password,
         },
       );

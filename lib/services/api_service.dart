@@ -4,15 +4,20 @@ import 'package:flutter/foundation.dart';
 class ApiService {
   late Dio _dio;
   
-  // Base URLs based on platform
+  // Toggle this to true if you want to use the live backend during development
+  static const bool useProductionInDev = false;
+
   static String get baseUrl {
-    if (kReleaseMode) {
+    if (kReleaseMode || useProductionInDev) {
       return 'https://farmer-management-v1.onrender.com';
     }
+    
     if (kIsWeb) {
-      return 'http://localhost:8080';
+      // For Flutter Web, localhost is usually correct
+      return 'http://localhost:8081';
     } else {
-      return 'http://10.0.2.2:8080';
+      // For Android Emulator, 10.0.2.2 points to the host machine
+      return 'http://10.0.2.2:8081';
     }
   }
 

@@ -7,6 +7,7 @@ import 'screens/otp_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   runApp(const FarmerManagementApp());
@@ -23,61 +24,50 @@ class FarmerManagementApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E7D32), // Forest Green
-          primary: const Color(0xFF2E7D32),
-          secondary: const Color(0xFF1565C0), // Premium Blue
-          surface: Colors.white,
-          background: const Color(0xFFF1F8E9), // Light Greenish Grey
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+          surface: AppColors.surface,
+          background: AppColors.background,
+          error: AppColors.error,
         ),
         textTheme: const TextTheme(
+          headlineLarge: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.primaryDark,
+            letterSpacing: -1,
+          ),
           headlineMedium: TextStyle(
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1B5E20),
-            letterSpacing: -0.5,
+            color: AppColors.primaryDark,
           ),
           titleLarge: TextStyle(
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2E7D32),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 2,
+            color: AppColors.primaryDark,
           ),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 18),
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 20),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
             ),
             textStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              letterSpacing: 1,
             ),
-          ),
-        ),
-        cardTheme: CardThemeData(
-          elevation: 4,
-          shadowColor: Colors.black.withOpacity(0.1),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: Colors.grey.shade50,
-          contentPadding: const EdgeInsets.all(20),
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.all(22),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Colors.grey.shade200),
+            borderSide: BorderSide(color: Colors.grey.shade300),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
@@ -85,20 +75,30 @@ class FarmerManagementApp extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFF2E7D32), width: 2),
+            borderSide: const BorderSide(color: AppColors.primary, width: 2),
           ),
-          prefixIconColor: const Color(0xFF2E7D32),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+          ),
+          prefixIconColor: AppColors.primary,
+          suffixIconColor: AppColors.primary,
           labelStyle: TextStyle(color: Colors.grey.shade700),
+        ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: Colors.grey.shade100),
+          ),
+          color: AppColors.surface,
         ),
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
-          contentTextStyle: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
+          elevation: 8,
         ),
       ),
       initialRoute: '/',
